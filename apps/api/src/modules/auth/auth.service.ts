@@ -54,7 +54,11 @@ export function createSupabaseAuthService(config: ApiConfig): AuthService {
 
   return {
     async signIn(input) {
-      const { data, error } = await client.auth.signInWithPassword(input);
+      const { email, password } = input;
+      if (!email) {
+        throw new AuthOperationError(400, "Enter a valid email address and password.");
+      }
+      const { data, error } = await client.auth.signInWithPassword({ email, password });
       if (error) {
         throw upstreamFailure(error.status, "Invalid email or password.");
       }
