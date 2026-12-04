@@ -239,6 +239,22 @@ token-verified current-user endpoint. Supabase remains responsible for credentia
 authentication emails (configured through its SMTP settings); Resend sends contact-form
 notifications from the backend API.
 
+### Vercel deployment
+
+Import the GitHub repository as a single Vercel project and keep the project root at the repository
+root. `vercel.json` builds the workspaces, serves `apps/web/dist`, routes SPA paths to the frontend,
+and sends `/api/*` requests to the Fastify function.
+
+Add these environment variables in the Vercel project settings for the required environments:
+
+- `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` for the frontend.
+- `SUPABASE_URL` and `SUPABASE_ANON_KEY` for the API function.
+- `RESEND_API_KEY` and a verified `RESEND_FROM_EMAIL` to enable contact notifications.
+- `CONTACT_EMAIL_TO` is optional and defaults to the FASSA help inbox.
+
+Vercel supplies `VERCEL_URL`, which the API uses as its CORS origin unless `WEB_ORIGIN` is set
+explicitly. Never commit `.env` files or paste secrets into source files.
+
 ### Data & Supabase
 
 - **Without Supabase:** the site runs on sample data in `apps/web/src/data/`. Sign-up and sign-in are disabled, and contact messages are not persisted.

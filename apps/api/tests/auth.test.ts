@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import type { ContactMessageInput, CurrentUser, SignInInput, SignUpInput } from "@fassa/shared";
 import { buildApp } from "../src/app.js";
-import type { ApiConfig } from "../src/config/env.js";
+import { loadConfig, type ApiConfig } from "../src/config/env.js";
 import type { AuthService } from "../src/modules/auth/auth.service.js";
 import type { ContactEmailService } from "../src/modules/contact/contact.service.js";
 
@@ -30,6 +30,19 @@ const currentUser: CurrentUser["user"] = {
 };
 
 const servers: Awaited<ReturnType<typeof buildApp>>[] = [];
+
+describe("API configuration", () => {
+  it("uses the Vercel deployment URL for CORS when WEB_ORIGIN is not set", () => {
+    const vercelConfig = loadConfig({
+      NODE_ENV: "production",
+      SUPABASE_URL: "https://example.supabase.co",
+      SUPABASE_ANON_KEY: "test-anon-key",
+      VERCEL_URL: "fassa-space.vercel.app",
+    });
+
+    assert.equal(vercelConfig.WEB_ORIGIN, "https://fassa-space.vercel.app");
+  });
+});
 
 async function makeServer(
   authService: AuthService,

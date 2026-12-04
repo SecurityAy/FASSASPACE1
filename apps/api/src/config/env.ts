@@ -14,7 +14,8 @@ const envSchema = z.object({
 export type ApiConfig = z.infer<typeof envSchema>;
 
 export function loadConfig(source: NodeJS.ProcessEnv = process.env): ApiConfig {
-  const parsed = envSchema.safeParse(source);
+  const webOrigin = source.WEB_ORIGIN ?? (source.VERCEL_URL ? `https://${source.VERCEL_URL}` : undefined);
+  const parsed = envSchema.safeParse({ ...source, WEB_ORIGIN: webOrigin });
   if (!parsed.success) {
     const missing = parsed.error.issues.map((issue) => issue.path.join(".")).join(", ");
     throw new Error(`Invalid API environment configuration: ${missing}`);
