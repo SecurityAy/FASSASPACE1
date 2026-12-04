@@ -1,0 +1,16 @@
+{
+  "name": "fassa-space",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev --workspace @fassa/web",
+    "dev:api": "npm run dev --workspace @fassa/api",
+    "build": "npm run build --workspace @fassa/shared && npm run build --workspace @fassa/web && npm run build --workspace @fassa/api",
+    "typecheck": "npm run typecheck --workspace @fassa/shared && npm run typecheck --workspace @fassa/web && npm run typecheck --workspace @fassa/api",
+    "test:api": "npm run test --workspace @fassa/api",
+    "test:e2e": "npm run build --workspace @fassa/shared && npm run test:e2e --workspace @fassa/web"
+  }
+}

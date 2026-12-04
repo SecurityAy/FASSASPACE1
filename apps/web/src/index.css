@@ -1,0 +1,137 @@
+/* FASSA Space — design tokens (Shadcn UI / Tailwind)
+   Palette taken from the Faculty of Science Students' Association logo.
+   Values are HSL channels, which is the format Shadcn expects. */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Brand */
+    --primary: 231 85% 30%;            /* Science Blue  #0B1F8C */
+    --primary-foreground: 0 0% 100%;
+    --primary-dark: 230 86% 17%;       /* Midnight Blue #06124F */
+
+    --secondary: 53 92% 50%;           /* Sunburst Yellow #F5D90A */
+    --secondary-foreground: 230 86% 17%;
+
+    --accent: 358 84% 48%;             /* Cap Red #E3141B, use sparingly */
+    --accent-foreground: 0 0% 100%;
+
+    /* UI crest, for official/secondary areas only */
+    --crest-blue: 207 100% 31%;        /* #0055A0 */
+    --crest-gold: 53 62% 56%;          /* #D4C04A */
+
+    /* Surfaces & text */
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;         /* Ink #0F172A */
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    --muted: 223 46% 97%;              /* Mist #F4F6FB */
+    --muted-foreground: 215 16% 47%;   /* Slate #64748B */
+
+    --destructive: 358 84% 48%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 223 30% 90%;
+    --input: 223 30% 90%;
+    --ring: 231 85% 30%;
+
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --primary: 53 92% 50%;             /* yellow leads on dark backgrounds */
+    --primary-foreground: 230 86% 12%;
+    --primary-dark: 231 85% 30%;
+
+    --secondary: 231 70% 45%;
+    --secondary-foreground: 0 0% 100%;
+
+    --accent: 358 84% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    --background: 230 60% 8%;
+    --foreground: 0 0% 98%;
+    --card: 230 55% 11%;
+    --card-foreground: 0 0% 98%;
+    --popover: 230 55% 11%;
+    --popover-foreground: 0 0% 98%;
+    --muted: 230 40% 16%;
+    --muted-foreground: 223 20% 70%;
+
+    --destructive: 358 84% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 230 35% 20%;
+    --input: 230 35% 20%;
+    --ring: 53 92% 50%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  select option {
+    color: hsl(var(--popover-foreground));
+    background-color: hsl(var(--popover));
+  }
+
+  select option:checked {
+    color: hsl(var(--primary-foreground));
+    background-color: hsl(var(--primary));
+  }
+
+  #root,
+  main {
+    min-width: 0;
+  }
+}
+
+@layer base {
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    overflow-x: clip;
+  }
+}
+
+@layer components {
+  /* Sunburst rays motif, taken from the FASSA logo */
+  .bg-sunburst {
+    background-image: repeating-conic-gradient(
+      from 0deg at 50% 100%,
+      rgba(245, 217, 10, 0.14) 0deg 4deg,
+      transparent 4deg 12deg
+    );
+  }
+  .bg-brand-gradient {
+    background-image: radial-gradient(120% 120% at 50% 0%, #142aa8 0%, #0b1f8c 45%, #06124f 100%);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+@media (max-width: 375px) {
+  .container {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+}
+
+@media print {
+  header, footer, .no-print { display: none !important; }
+  body { background: #fff; }
+}
