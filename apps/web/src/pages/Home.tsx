@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { ArrowRight, CalendarDays, MapPin, Megaphone, Pin, Sparkles } from "lucide-react";
+import { ArrowRight, CalendarDays, MapPin, Megaphone, Pin } from "lucide-react";
 import fassaLogo from "@/assets/fssa-logo.jpg";
 import { Button } from "@/components/ui/button";
 import { Badge, Skeleton } from "@/components/ui/misc";
@@ -25,13 +25,6 @@ function Hero() {
       />
       <div className="container relative grid items-center gap-12 py-16 md:py-24 lg:grid-cols-[1.25fr_1fr]">
         <div>
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-xs font-semibold tracking-wide text-secondary ring-1 ring-white/20"
-          >
-            <Sparkles className="h-3.5 w-3.5" /> {site.currentSession} session · {site.university}
-          </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
