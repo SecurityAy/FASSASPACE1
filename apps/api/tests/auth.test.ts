@@ -58,6 +58,22 @@ afterEach(async () => {
   await Promise.all(servers.splice(0).map((app) => app.close()));
 });
 
+describe("API health", () => {
+  it("serves health checks for local and Vercel API paths", async () => {
+    const app = await makeServer({
+      signIn: async () => ({ session, needsConfirmation: false }),
+      signUp: async () => ({ session, needsConfirmation: false }),
+      getCurrentUser: async () => currentUser,
+    });
+
+    for (const url of ["/health", "/api/health"]) {
+      const response = await app.inject({ method: "GET", url });
+      assert.equal(response.statusCode, 200);
+      assert.deepEqual(response.json(), { status: "ok" });
+    }
+  });
+});
+
 describe("auth API", () => {
   it("validates sign-up input before calling the auth provider", async () => {
     let called = false;

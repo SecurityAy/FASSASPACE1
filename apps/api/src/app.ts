@@ -50,7 +50,9 @@ export async function buildApp(
     return reply.code(500).send({ error: { message: "An unexpected error occurred." } });
   });
 
-  app.get("/health", async () => ({ status: "ok" }));
+  const healthCheck = async () => ({ status: "ok" });
+  app.get("/health", healthCheck);
+  app.get("/api/health", healthCheck);
   await app.register(async (api) => registerAuthRoutes(api, { authService }), { prefix: "/api/auth" });
   await app.register(async (api) => registerContactRoutes(api, contactEmailService), { prefix: "/api" });
 
