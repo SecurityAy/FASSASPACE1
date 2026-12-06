@@ -4,6 +4,7 @@
   "private": true,
   "workspaces": ["apps/web"],
   "scripts": {
+    "dev": "npm run dev --workspace @fassa/web",
     "dev:web": "npm run dev --workspace @fassa/web",
     "build": "npm run build --workspace @fassa/web",
     "typecheck": "npm run typecheck --workspace @fassa/web",
