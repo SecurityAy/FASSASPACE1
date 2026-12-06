@@ -1,4 +1,4 @@
-import type { DepartmentSlug } from "@fassa/shared";
+import type { DepartmentSlug } from "@/lib/validation";
 
 export type Level = "100" | "200" | "300" | "400" | "500";
 export type Semester = "first" | "second";
@@ -66,7 +66,6 @@ export interface CourseMaterial {
   level: string;
   semester?: Semester | null;
   type: MaterialType;
-  file_path?: string | null;
   file_size?: string | null;
   uploaded_at: string;
 }

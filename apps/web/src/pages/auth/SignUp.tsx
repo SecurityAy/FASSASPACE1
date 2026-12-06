@@ -2,11 +2,11 @@ import { useState, type FormEvent } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Loader2, MailCheck, UserPlus } from "lucide-react";
 import { toast } from "sonner";
-import { signUpSchema } from "@fassa/shared";
+import { signUpSchema, type SignUpInput } from "@/lib/validation";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Select } from "@/components/ui/form-controls";
 import { departments, levels } from "@/data/departments";
-import { useAuth, type SignUpInput } from "@/hooks/useAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { AuthShell } from "./AuthShell";
 
@@ -18,7 +18,7 @@ type SignUpForm = Omit<SignUpInput, "level" | "department_slug"> & {
 
 export default function SignUp() {
   useDocumentTitle("Create account");
-  const { signUp, user, configured } = useAuth();
+  const { signUp, user, accountsAvailable } = useAuth();
   const navigate = useNavigate();
 
   const [form, setForm] = useState<SignUpForm>({
@@ -183,7 +183,7 @@ export default function SignUp() {
           </div>
         </div>
         <FieldError message={formError} />
-        <Button type="submit" size="lg" disabled={busy || !configured} className="mt-2">
+        <Button type="submit" size="lg" disabled={busy || !accountsAvailable} className="mt-2">
           {busy ? <Loader2 className="animate-spin" /> : <UserPlus />} Create account
         </Button>
         <p className="text-center text-sm text-muted-foreground">

@@ -21,7 +21,7 @@ function getInternalRedirect(path: string | null) {
 
 export default function SignIn() {
   useDocumentTitle("Sign in");
-  const { signIn, user, configured } = useAuth();
+  const { signIn, user, accountsAvailable } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const redirect = getInternalRedirect(params.get("redirect"));
@@ -88,7 +88,7 @@ export default function SignIn() {
           </div>
         </div>
         <FieldError message={error} />
-        <Button type="submit" size="lg" disabled={busy || !configured}>
+        <Button type="submit" size="lg" disabled={busy || !accountsAvailable}>
           {busy ? <Loader2 className="animate-spin" /> : <LogIn />} Sign in
         </Button>
         <p className="text-center text-sm text-muted-foreground">

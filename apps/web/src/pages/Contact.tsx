@@ -1,16 +1,12 @@
 import { useState, type FormEvent } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, Loader2, Mail, MapPin, Send } from "lucide-react";
-import { toast } from "sonner";
-import { contactCategories, contactMessageSchema, type ContactMessageInput } from "@fassa/shared";
+import { Info, Mail, MapPin, Send } from "lucide-react";
+import { contactCategories, contactMessageSchema, type ContactMessageInput } from "@/lib/validation";
 import { PageHeader } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Select, Textarea } from "@/components/ui/form-controls";
-import { sendContactNotification } from "@/lib/api";
-import { useAuth } from "@/hooks/useAuth";
 import { useFacultyExecutives } from "@/hooks/useFacultyData";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { supabase } from "@/integrations/supabase/client";
 import { site } from "@/lib/site";
 
 const contactRoles = ["General Secretary", "Public Relations Officer", "Welfare Director", "Director of Academics"];
@@ -48,70 +44,33 @@ function validate(f: FormState): Errors {
 
 export default function Contact() {
   useDocumentTitle("Contact");
-  const { user, profile } = useAuth();
   const { data: execs } = useFacultyExecutives();
   const officers = (execs ?? []).filter((e) => contactRoles.includes(e.position));
 
   const empty: FormState = {
-    name: profile?.full_name ?? "",
-    email: user?.email ?? "",
-    matric_number: profile?.matric_number ?? "",
+    name: "",
+    email: "",
+    matric_number: "",
     category: contactCategories[0],
     subject: "",
     message: "",
   };
   const [form, setForm] = useState<FormState>(empty);
   const [errors, setErrors] = useState<Errors>({});
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
-  const [notificationWarning, setNotificationWarning] = useState<string>();
+  const [previewed, setPreviewed] = useState(false);
 
   const update = (key: keyof FormState) => (value: string) => {
     setForm((f) => ({ ...f, [key]: value }));
     if (errors[key]) setErrors((e) => ({ ...e, [key]: undefined }));
   };
 
-  const onSubmit = async (e: FormEvent) => {
+  const onSubmit = (e: FormEvent) => {
     e.preventDefault();
     const found = validate(form);
     setErrors(found);
     if (Object.keys(found).length) return;
 
-    setSending(true);
-    try {
-      if (supabase) {
-        const { error } = await supabase.from("contact_messages").insert({
-          ...form,
-          matric_number: form.matric_number || null,
-        });
-        if (error) throw error;
-      } else {
-        await new Promise((r) => setTimeout(r, 700));
-      }
-
-      try {
-        await sendContactNotification(form);
-      } catch (error) {
-        if (supabase) {
-          setNotificationWarning(
-            `Your message was saved, but the email notification couldn't be sent. Please contact us at ${site.contact.email}.`,
-          );
-          setSent(true);
-          toast.error(error instanceof Error ? error.message : "Email notification could not be sent.");
-          return;
-        }
-        throw error;
-      }
-
-      setNotificationWarning(undefined);
-      setSent(true);
-      setForm({ ...empty, subject: "", message: "" });
-      toast.success("Message sent. Thank you!");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "We couldn't send your message. Please try again.");
-    } finally {
-      setSending(false);
-    }
+    setPreviewed(true);
   };
 
   return (
@@ -119,7 +78,7 @@ export default function Contact() {
       <PageHeader
         eyebrow="Contact"
         title="Talk to FASSA"
-        description="Questions, feedback or suggestions: your association is listening. Send us a message or reach an officer directly."
+        description="Questions, feedback or suggestions? Preview a message for the secretariat, or contact an officer directly."
       />
 
       <section className="container grid gap-10 py-12 md:py-16 lg:grid-cols-[1fr_1.4fr]">
@@ -164,28 +123,38 @@ export default function Contact() {
 
         <div className="rounded-xl border bg-card p-6 shadow-sm md:p-8">
           <AnimatePresence mode="wait">
-            {sent ? (
+            {previewed ? (
               <motion.div
-                key="sent"
+                key="preview"
                 initial={{ opacity: 0, scale: 0.96 }}
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0 }}
                 className="flex flex-col items-center py-12 text-center"
               >
-                <CheckCircle2 className="h-16 w-16 text-primary" />
-                <h2 className="mt-4 text-2xl font-extrabold text-primary-dark">Message received</h2>
+                <Info className="h-16 w-16 text-primary" />
+                <h2 className="mt-4 text-2xl font-extrabold text-primary-dark">Preview only</h2>
                 <p className="mt-2 max-w-sm text-muted-foreground">
-                  {notificationWarning ?? "Thank you for reaching out. The secretariat will get back to you by email."}
+                  Your message has not been sent or saved. Contact the secretariat directly at{" "}
+                  <a className="font-semibold underline" href={`mailto:${site.contact.email}`}>
+                    {site.contact.email}
+                  </a>
+                  .
                 </p>
+                <div className="mt-6 w-full max-w-lg rounded-lg border bg-muted p-5 text-left">
+                  <p className="font-semibold text-primary-dark">{form.subject}</p>
+                  <p className="mt-2 whitespace-pre-wrap text-sm">{form.message}</p>
+                  <p className="mt-4 text-xs text-muted-foreground">
+                    From {form.name} ({form.email}) · {form.category}
+                  </p>
+                </div>
                 <Button
                   className="mt-6"
                   variant="outline"
                   onClick={() => {
-                    setSent(false);
-                    setNotificationWarning(undefined);
+                    setPreviewed(false);
                   }}
                 >
-                  Send another message
+                  Edit message
                 </Button>
               </motion.div>
             ) : (
@@ -261,9 +230,9 @@ export default function Contact() {
                   />
                   <FieldError message={errors.message} />
                 </div>
-                <Button type="submit" size="lg" disabled={sending} className="justify-self-start">
-                  {sending ? <Loader2 className="animate-spin" /> : <Send />}
-                  {sending ? "Sending…" : "Send message"}
+                <Button type="submit" size="lg" className="justify-self-start">
+                  <Send />
+                  Preview message
                 </Button>
               </motion.form>
             )}

@@ -1,6 +1,6 @@
 /**
  * SAMPLE DATA: replace with the current FASSA executives, departmental executives
- * and SRC representatives (or load them from Supabase; see supabase/schema.sql).
+ * and SRC representatives.
  * The names below are placeholders, not real office holders.
  */
 import type { DepartmentExecutive, Executive, SrcRepresentative } from "@/lib/types";

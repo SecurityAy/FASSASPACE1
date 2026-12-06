@@ -5,8 +5,7 @@ import { PageHeader, EmptyState, ErrorState } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Label, Select } from "@/components/ui/form-controls";
 import { Badge, ChipGroup, Skeleton } from "@/components/ui/misc";
-import { departments, departmentName, getDepartment, levels } from "@/data/departments";
-import { useAuth } from "@/hooks/useAuth";
+import { departments, departmentName, levels } from "@/data/departments";
 import { useTimetable } from "@/hooks/useFacultyData";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import type { Semester, Weekday } from "@/lib/types";
@@ -17,13 +16,10 @@ const weekdays: Weekday[] = ["Monday", "Tuesday", "Wednesday", "Thursday", "Frid
 
 export default function Timetable() {
   useDocumentTitle("Academic Timetable");
-  const { profile } = useAuth();
   const { data, isLoading, error } = useTimetable();
 
-  const [dept, setDept] = useState<string>(
-    getDepartment(profile?.department_slug ?? "")?.slug ?? departments[0].slug,
-  );
-  const [level, setLevel] = useState<string>(profile?.level || "100");
+  const [dept, setDept] = useState<string>(departments[0].slug);
+  const [level, setLevel] = useState<string>("100");
   const [semester, setSemester] = useState<Semester>(site.currentSemester);
 
   const byDay = useMemo(() => {

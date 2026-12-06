@@ -2,5 +2,5 @@
   "buildCommand": "npm run build",
   "installCommand": "npm ci",
   "outputDirectory": "apps/web/dist",
-  "rewrites": [{ "source": "/:path((?!api(?:/|$)).*)", "destination": "/" }]
+  "rewrites": [{ "source": "/(.*)", "destination": "/" }]
 }

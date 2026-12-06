@@ -1,11 +1,11 @@
 import { expect, test } from "@playwright/test";
 
-// These tests run against the bundled sample data (no Supabase needed).
+// These tests run against bundled sample data without external services.
 
 test.describe("Core pages", () => {
   test("home page shows hero and quick access", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("link", { name: "FASSA Space home" })).toBeVisible();
+    await expect(page.getByRole("banner").getByRole("link", { name: "FASSA Space home" })).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Your faculty");
     await expect(page.getByText("Everything you need, one tap away")).toBeVisible();
     await expect(page.getByRole("img", { name: /University of Ibadan crest/i })).toBeVisible();
@@ -70,26 +70,30 @@ test.describe("Academics", () => {
     await expect(page.getByRole("heading", { name: /Chemistry · 200 Level/ })).toBeVisible();
   });
 
-  test("course materials search and sign-in gate", async ({ page }) => {
+  test("course materials search and disabled preview downloads", async ({ page }) => {
     await page.goto("/academics/materials");
-    await page.getByLabel("Search").fill("CSC");
+    await page.getByLabel("Search").fill("CHM");
     await expect(page.getByText(/resources? found/)).toBeVisible();
-    await expect(page.getByRole("link", { name: /Sign in to download/ }).first()).toBeVisible();
+    await expect(page.getByRole("button", { name: /Download unavailable in preview/ }).first()).toBeDisabled();
+    await expect(page.getByText(/Downloads are disabled in this frontend-only preview/)).toBeVisible();
   });
 });
 
 test.describe("Forms", () => {
-  test("contact form validates and submits", async ({ page }) => {
+  test("contact form validates and shows a non-sending preview", async ({ page }) => {
     await page.goto("/contact");
-    await page.getByRole("button", { name: "Send message" }).click();
+    await page.getByRole("button", { name: "Preview message" }).click();
     await expect(page.getByText("Please enter your name.")).toBeVisible();
 
     await page.getByLabel("Full name").fill("Test Student");
-    await page.getByLabel("Email").fill("student@example.com");
+    await page.getByRole("textbox", { name: "Email" }).fill("student@example.com");
     await page.getByLabel("Subject").fill("Hello FASSA");
     await page.getByLabel("Message").fill("This is a test message from Playwright.");
-    await page.getByRole("button", { name: "Send message" }).click();
-    await expect(page.getByText("Message received")).toBeVisible();
+    await page.getByRole("button", { name: "Preview message" }).click();
+    await expect(page.getByRole("heading", { name: "Preview only" })).toBeVisible();
+    await expect(page.getByText(/has not been sent or saved/)).toBeVisible();
+    await expect(page.getByText("Hello FASSA")).toBeVisible();
+    await expect(page.getByText("This is a test message from Playwright.")).toBeVisible();
   });
 
   test("sign-up form shows validation errors", async ({ page }) => {

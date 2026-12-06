@@ -8,14 +8,12 @@ import { FadeIn, SectionHeading } from "@/components/shared";
 import { PersonCard } from "@/components/PersonCard";
 import { departments } from "@/data/departments";
 import { useAnnouncements, useEvents, useFacultyExecutives, useReports } from "@/hooks/useFacultyData";
-import { useAuth } from "@/hooks/useAuth";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
 import { quickLinks } from "@/lib/navigation";
 import { site } from "@/lib/site";
 import { formatDate, formatMonth } from "@/lib/utils";
 
 function Hero() {
-  const { user, profile } = useAuth();
   return (
     <section className="relative overflow-hidden bg-brand-gradient text-white">
       <div className="pointer-events-none absolute inset-0 bg-sunburst" aria-hidden />
@@ -31,15 +29,7 @@ function Hero() {
             transition={{ delay: 0.05 }}
             className="text-balance text-4xl font-extrabold leading-[1.05] md:text-6xl"
           >
-            {user ? (
-              <>
-                Welcome back, <span className="text-secondary">{profile?.full_name.split(" ")[0]}</span>.
-              </>
-            ) : (
-              <>
-                Your faculty, <span className="text-secondary">in one space.</span>
-              </>
-            )}
+            Your faculty, <span className="text-secondary">in one space.</span>
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 18 }}
@@ -318,24 +308,18 @@ function LatestReport() {
 }
 
 function JoinCta() {
-  const { user } = useAuth();
-  if (user) return null;
   return (
     <section className="container pb-20">
       <div className="relative overflow-hidden rounded-xl bg-brand-gradient px-8 py-12 text-center text-white md:py-16">
         <div className="pointer-events-none absolute inset-0 bg-sunburst" aria-hidden />
         <div className="relative">
-          <h2 className="text-3xl font-extrabold md:text-4xl">Get the full FASSA Space experience</h2>
+          <h2 className="text-3xl font-extrabold md:text-4xl">Student accounts are not available yet</h2>
           <p className="mx-auto mt-3 max-w-xl text-white/80">
-            Create your student account to download course materials and get updates for your department and
-            level.
+            This frontend-only preview uses sample data. Account sign-in and registration are disabled.
           </p>
           <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <Button asChild variant="secondary" size="lg">
-              <Link to="/sign-up">Create account</Link>
-            </Button>
-            <Button asChild variant="onDark" size="lg">
-              <Link to="/sign-in">I already have one</Link>
+            <Button variant="secondary" size="lg" disabled>
+              Accounts disabled
             </Button>
           </div>
         </div>

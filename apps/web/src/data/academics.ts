@@ -1,6 +1,6 @@
 /**
  * SAMPLE DATA: timetable and course materials.
- * Replace with the official timetable, or load from Supabase.
+ * Replace these examples with the official timetable and materials.
  */
 import type { CourseMaterial, MaterialType, TimetableEntry, Weekday } from "@/lib/types";
 import { site } from "@/lib/site";
@@ -18,7 +18,6 @@ const courseTitles: Record<string, string[]> = {
   ARC: ["Introduction to Archaeology", "Field Methods in Archaeology", "Cultural Anthropology", "African Prehistory"],
   BOT: ["General Botany", "Plant Anatomy", "Plant Physiology", "Plant Ecology"],
   CHM: ["General Chemistry I", "Organic Chemistry", "Physical Chemistry", "Inorganic Chemistry"],
-  CSC: ["Introduction to Computing", "Data Structures", "Operating Systems", "Software Engineering"],
   GLY: ["Physical Geology", "Mineralogy", "Structural Geology", "Petroleum Geology"],
   MAT: ["Elementary Mathematics I", "Linear Algebra", "Real Analysis", "Complex Analysis"],
   MCB: ["General Microbiology", "Microbial Physiology", "Food Microbiology", "Medical Microbiology"],
@@ -94,7 +93,6 @@ export const courseMaterials: CourseMaterial[] = departments.flatMap((d, di) =>
         level,
         semester: ti % 2 === 0 ? "first" : "second",
         type,
-        file_path: null,
         file_size: `${((di + 2) * 0.7 + ti + li).toFixed(1)} MB`,
         uploaded_at: new Date(2026, 9 - ((di + ti) % 4), 3 + di).toISOString(),
       };

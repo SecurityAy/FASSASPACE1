@@ -1,8 +1,5 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { Session, User } from "@supabase/supabase-js";
-import type { DepartmentSlug } from "@fassa/shared";
-import { isSupabaseConfigured, supabase } from "@/integrations/supabase/client";
-import { signInWithApi, signUpWithApi } from "@/lib/api";
+import { createContext, useContext, type ReactNode } from "react";
+import type { DepartmentSlug, SignUpInput } from "@/lib/validation";
 
 export interface StudentProfile {
   full_name: string;
@@ -11,19 +8,15 @@ export interface StudentProfile {
   level: string;
 }
 
-export interface SignUpInput extends Omit<StudentProfile, "level" | "matric_number" | "department_slug"> {
-  email: string;
-  password: string;
-  department_slug: DepartmentSlug;
-  level: "100" | "200" | "300" | "400";
+export interface StudentUser {
+  email: string | null;
 }
 
 interface AuthContextValue {
-  user: User | null;
-  session: Session | null;
+  user: StudentUser | null;
   profile: StudentProfile | null;
   loading: boolean;
-  configured: boolean;
+  accountsAvailable: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (input: SignUpInput) => Promise<{ needsConfirmation: boolean }>;
   signOut: () => Promise<void>;
@@ -31,73 +24,24 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-const NOT_CONFIGURED =
-  "Student accounts are not available yet. The site administrator needs to connect Supabase.";
+const FRONTEND_ONLY_MESSAGE = "Student accounts are disabled in this frontend-only build.";
+
+const frontendOnlyAuth: AuthContextValue = {
+  user: null,
+  profile: null,
+  loading: false,
+  accountsAvailable: false,
+  async signIn() {
+    throw new Error(FRONTEND_ONLY_MESSAGE);
+  },
+  async signUp() {
+    throw new Error(FRONTEND_ONLY_MESSAGE);
+  },
+  async signOut() {},
+};
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(isSupabaseConfigured);
-
-  useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
-    });
-    return () => sub.subscription.unsubscribe();
-  }, []);
-
-  const value = useMemo<AuthContextValue>(() => {
-    const user = session?.user ?? null;
-    const meta = (user?.user_metadata ?? {}) as Partial<StudentProfile>;
-    const profile: StudentProfile | null = user
-      ? {
-          full_name: meta.full_name ?? user.email ?? "Student",
-          matric_number: meta.matric_number ?? "",
-          department_slug: meta.department_slug ?? "",
-          level: meta.level ?? "",
-        }
-      : null;
-
-    return {
-      user,
-      session,
-      profile,
-      loading,
-      configured: isSupabaseConfigured,
-      async signIn(email, password) {
-        if (!supabase) throw new Error(NOT_CONFIGURED);
-        const result = await signInWithApi({ email, password });
-        if (!result.session) throw new Error("Sign in did not return a session.");
-        const { error } = await supabase.auth.setSession({
-          access_token: result.session.access_token,
-          refresh_token: result.session.refresh_token,
-        });
-        if (error) throw error;
-      },
-      async signUp({ email, password, ...profileData }) {
-        if (!supabase) throw new Error(NOT_CONFIGURED);
-        const result = await signUpWithApi({ email, password, ...profileData });
-        if (result.session) {
-          const { error } = await supabase.auth.setSession({
-            access_token: result.session.access_token,
-            refresh_token: result.session.refresh_token,
-          });
-          if (error) throw error;
-        }
-        return { needsConfirmation: result.needsConfirmation };
-      },
-      async signOut() {
-        if (!supabase) return;
-        await supabase.auth.signOut();
-      },
-    };
-  }, [session, loading]);
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={frontendOnlyAuth}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

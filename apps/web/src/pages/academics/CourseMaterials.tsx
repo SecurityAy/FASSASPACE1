@@ -1,17 +1,13 @@
 import { useMemo, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
-import { BookOpen, Download, FileQuestion, FlaskConical, Loader2, Lock, NotebookPen, Search } from "lucide-react";
-import { toast } from "sonner";
+import { BookOpen, Download, FileQuestion, FlaskConical, NotebookPen, Search } from "lucide-react";
 import { PageHeader, EmptyState, ErrorState, Notice } from "@/components/shared";
 import { Button } from "@/components/ui/button";
 import { Input, Label, Select } from "@/components/ui/form-controls";
 import { Badge, Skeleton } from "@/components/ui/misc";
-import { departments, departmentName, getDepartment, levels } from "@/data/departments";
-import { useAuth } from "@/hooks/useAuth";
+import { departments, departmentName, levels } from "@/data/departments";
 import { useCourseMaterials } from "@/hooks/useFacultyData";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
-import { COURSE_MATERIALS_BUCKET, supabase } from "@/integrations/supabase/client";
 import type { CourseMaterial, MaterialType } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
 
@@ -25,55 +21,19 @@ const typeIcons: Record<MaterialType, typeof BookOpen> = {
 const types: MaterialType[] = ["Lecture Note", "Past Question", "Study Guide", "Lab Manual"];
 
 function DownloadButton({ material }: { material: CourseMaterial }) {
-  const { user } = useAuth();
-  const location = useLocation();
-  const [busy, setBusy] = useState(false);
-
-  if (!user) {
-    return (
-      <Button asChild variant="outline" size="sm">
-        <Link to={`/sign-in?redirect=${encodeURIComponent(location.pathname)}`}>
-          <Lock /> Sign in to download
-        </Link>
-      </Button>
-    );
-  }
-
-  if (!material.file_path || !supabase) {
-    return (
-      <Button variant="outline" size="sm" disabled>
-        Not uploaded yet
-      </Button>
-    );
-  }
-
-  const download = async () => {
-    setBusy(true);
-    const { data, error } = await supabase!.storage
-      .from(COURSE_MATERIALS_BUCKET)
-      .createSignedUrl(material.file_path!, 60);
-    setBusy(false);
-    if (error || !data) {
-      toast.error("Couldn't get the file. Please try again.");
-      return;
-    }
-    window.open(data.signedUrl, "_blank", "noopener");
-  };
-
   return (
-    <Button size="sm" onClick={download} disabled={busy}>
-      {busy ? <Loader2 className="animate-spin" /> : <Download />} Download
+    <Button variant="outline" size="sm" disabled aria-label={`Download unavailable in preview: ${material.title}`}>
+      <Download /> Preview only
     </Button>
   );
 }
 
 export default function CourseMaterials() {
   useDocumentTitle("Course Materials");
-  const { user, profile } = useAuth();
   const { data, isLoading, error } = useCourseMaterials();
 
   const [query, setQuery] = useState("");
-  const [dept, setDept] = useState(getDepartment(profile?.department_slug ?? "")?.slug ?? "all");
+  const [dept, setDept] = useState("all");
   const [level, setLevel] = useState("all");
   const [type, setType] = useState<"all" | MaterialType>("all");
 
@@ -104,12 +64,9 @@ export default function CourseMaterials() {
       />
 
       <section className="container py-10 md:py-14">
-        {!user && (
-          <Notice className="mb-6">
-            Anyone can browse the library. <Link to="/sign-in" className="font-semibold underline">Sign in</Link> or{" "}
-            <Link to="/sign-up" className="font-semibold underline">create a student account</Link> to download files.
-          </Notice>
-        )}
+        <Notice className="mb-6">
+          This library uses sample listings. Downloads are disabled in this frontend-only preview.
+        </Notice>
 
         <div className="mb-8 grid gap-4 rounded-lg border bg-card p-5 shadow-sm md:grid-cols-2 lg:grid-cols-[2fr_1.3fr_1fr_1.2fr]">
           <div className="grid gap-1.5">

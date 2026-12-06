@@ -8,7 +8,7 @@ import { site } from "@/lib/site";
 
 /** Two-panel layout used by the sign-in and sign-up pages */
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
-  const { configured } = useAuth();
+  const { accountsAvailable } = useAuth();
   return (
     <section className="container grid min-h-[calc(100vh-72px)] items-stretch gap-0 py-10 lg:grid-cols-2 lg:py-14">
       <div className="relative hidden overflow-hidden rounded-l-xl bg-brand-gradient p-10 text-white lg:flex lg:flex-col">
@@ -41,10 +41,9 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
         <div className="mx-auto w-full max-w-md">
           <h1 className="text-3xl font-extrabold text-primary-dark">{title}</h1>
           <p className="mt-2 text-muted-foreground">{subtitle}</p>
-          {!configured && (
+          {!accountsAvailable && (
             <Notice className="mt-6">
-              <strong>Accounts aren't switched on yet.</strong> Add your Supabase keys to <code>.env</code> to
-              enable sign-up and sign-in.
+              <strong>Accounts are disabled in this frontend-only preview.</strong> No account data is created.
             </Notice>
           )}
           <div className="mt-8">{children}</div>
